@@ -3,7 +3,7 @@
  *
  *   node tools/store-shots.js
  *
- * - スクリーンショット：縦 1080×1920（日本語・英語 各 6 枚）
+ * - スクリーンショット：縦 1080×1920（ゲームが対応している 15 言語 各 6 枚）
  * - フィーチャーグラフィック：1024×500（日本語・英語）
  * - アイコン：512×512（appicon/icon-only.png から）
  * Web 版（index.html）を Playwright で開き、撮影用の window.__game で場面を作る。
@@ -175,6 +175,13 @@ async function feature(browser, lang) {
 
 (async () => {
   const browser = await chromium.launch();
-  for (const lang of ['ja', 'en']) { await shots(browser, lang); await feature(browser, lang); }
+  // スクリーンショットはゲームが対応している 15 言語すべて、フィーチャーグラフィック（文字入り）は日本語・英語だけ
+  // node tools/store-shots.js es de … のように言語を指定すると、その言語だけ撮る
+  const only = process.argv.slice(2);
+  const LANGS = ['ja', 'en', 'es', 'pt', 'de', 'fr', 'it', 'ko', 'zh-TW', 'id', 'ru', 'vi', 'tr', 'th', 'ar'];
+  for (const lang of (only.length ? only : LANGS)) {
+    await shots(browser, lang);
+    if (lang === 'ja' || lang === 'en') await feature(browser, lang);
+  }
   await browser.close();
 })();

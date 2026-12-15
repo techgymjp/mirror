@@ -53,7 +53,7 @@
   - EU など同意が必要な地域ではタイトル画面に「広告の設定」
   - 本番の広告ユニット ID は `js/ads.js`（空の種類は本番ビルドで出さない）、AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml`
 - タイトル画面にバージョン（ビルド番号）とプライバシーポリシーへのリンク
-- 日本語・英語に対応（端末の言語で自動選択、タイトル画面で切り替え。文言は `js/i18n.js`）
+- 15 言語に対応：日本語・英語・スペイン語・ポルトガル語・ドイツ語・フランス語・イタリア語・韓国語・繁体字中国語・インドネシア語・ロシア語・ベトナム語・トルコ語・タイ語・アラビア語（端末の言語で自動選択、タイトル画面のメニューで切り替え。アラビア語は右から左。文言は日英が `js/i18n.js`、ほかの 13 言語が `js/i18n-langs.js`。ホーム画面の名前は `android/app/src/main/res/values-*/strings.xml`）
 - アイコンと起動画面: `python3 tools/render_icon.py` で `appicon/` に元画像を作り、`npx @capacitor/assets generate --android --assetPath appicon` で生成
 
 ビルドは GitHub Actions（`.github/workflows/android.yml`）で行います。

@@ -870,7 +870,7 @@
   }
 
   // 表示言語：タイトル画面のボタンで切り替え
-  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => I18N.setLang(b.dataset.lang)));
+  document.querySelectorAll('select[data-lang-select]').forEach(sel => sel.addEventListener('change', () => I18N.setLang(sel.value)));
   I18N.onChange(() => { buildStageList(); syncSound(); syncCam(); });
   I18N.apply();
 

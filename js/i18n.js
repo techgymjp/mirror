@@ -161,16 +161,41 @@ window.I18N = (() => {
     },
   };
 
+  // 日本語・英語以外の 13 言語（js/i18n-langs.js）
+  Object.assign(dict, window.I18N_LANGS || {});
+
+  // 言語の一覧（タイトル画面の切り替えメニューに、その言語自身の名前で出す）
+  const LANGS = [
+    ['ja', '日本語'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'],
+    ['fr', 'Français'], ['it', 'Italiano'], ['ko', '한국어'], ['zh-TW', '繁體中文'], ['id', 'Bahasa Indonesia'],
+    ['ru', 'Русский'], ['vi', 'Tiếng Việt'], ['tr', 'Türkçe'], ['th', 'ไทย'], ['ar', 'العربية'],
+  ];
+  const RTL = ['ar'];
+
+  // 端末の言語から選ぶ（中国語はすべて繁体字、インドネシア語の古いコード in も id として扱う）。なければ英語
+  function detect() {
+    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+    for (const raw of list) {
+      const l = String(raw).toLowerCase();
+      if (l.startsWith('zh')) return 'zh-TW';
+      const base = l.split('-')[0];
+      if (base === 'in') return 'id';
+      if (dict[base]) return base;
+    }
+    return 'en';
+  }
+
   const STORE_KEY = 'inu-kagami-lang';
   let saved = null;
   try { saved = localStorage.getItem(STORE_KEY); } catch (e) { /* 保存できなくても使える */ }
-  const deviceLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'ja';
-  let lang = dict[saved] ? saved : (/^ja\b/i.test(deviceLang) ? 'ja' : 'en');
+  let lang = dict[saved] ? saved : detect();
   const listeners = [];
 
   // t('clear.titleStage', { n: 2 }) → 'STAGE 2 脱出成功！'
+  // 訳がない文言は、日本語以外では英語、日本語では日本語を使う
   function t(key, vars) {
     let s = dict[lang][key];
+    if (s === undefined && lang !== 'ja') s = dict.en[key];
     if (s === undefined) s = dict.ja[key];
     if (s === undefined) return key;
     return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : s;
@@ -179,12 +204,16 @@ window.I18N = (() => {
   // data-i18n（文字）/ data-i18n-html（タグを含む）/ data-i18n-href（リンク先）/ data-i18n-title（説明）の付いた要素を書き換える
   function apply() {
     document.documentElement.lang = lang;
+    document.documentElement.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
     document.title = t('doc.title');
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     document.querySelectorAll('[data-i18n-href]').forEach(el => { el.href = t(el.dataset.i18nHref); });
     document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
-    document.querySelectorAll('[data-lang]').forEach(el => el.classList.toggle('on', el.dataset.lang === lang));
+    document.querySelectorAll('select[data-lang-select]').forEach(sel => {
+      if (!sel.options.length) LANGS.forEach(([code, name]) => sel.add(new Option(name, code)));
+      sel.value = lang;
+    });
   }
 
   function setLang(l) {
@@ -196,7 +225,7 @@ window.I18N = (() => {
   }
 
   return {
-    t, apply, setLang,
+    t, apply, setLang, LANGS,
     get lang() { return lang; },
     onChange(f) { listeners.push(f); },
   };

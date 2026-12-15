@@ -142,7 +142,12 @@ function fontFor(locale) {
   return { family: family + ', "Noto Sans", "Noto Sans CJK JP", sans-serif', lang, dir: locale === 'ar' ? 'rtl' : 'ltr' };
 }
 
-// ゲーム画面：日本語は日本語版、それ以外は英語版（ゲームが日本語・英語だけに対応しているため）
-const gameLang = locale => (locale === 'ja-JP' ? 'ja' : 'en');
+// ゲーム画面：その言語のゲーム画面を使う（ゲームは 15 言語すべてに対応）
+// Google Play の言語コード → ゲームの言語コード（docs/store/<code>-*.png）
+const GAME_LANG = {
+  'ja-JP': 'ja', 'en-US': 'en', 'es-419': 'es', 'pt-BR': 'pt', 'de-DE': 'de', 'fr-FR': 'fr', 'it-IT': 'it',
+  'ko-KR': 'ko', 'zh-TW': 'zh-TW', 'id': 'id', 'ru-RU': 'ru', 'vi': 'vi', 'tr-TR': 'tr', 'th': 'th', 'ar': 'ar',
+};
+const gameLang = locale => GAME_LANG[locale] || 'en';
 
 module.exports = { SHOTS, LOCALES, fontFor, gameLang };
