@@ -717,8 +717,8 @@
   }
 
   // ---------- シェア ----------
-  // シェアに付けるリンク（ゲームの紹介記事）
-  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-mirror/';
+  // シェアに付けるリンク（Web 版のゲーム。GitHub Pages）
+  const SHARE_URL = 'https://techgymjp.github.io/mirror/';
   let lastResult = null;
   async function shareResult() {
     if (!lastResult) return;
